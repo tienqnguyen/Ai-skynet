@@ -1,0 +1,59 @@
+// Render chart (TradingView Advanced Chart)
+function renderChart() {
+    const { ticker } = currentTickerData;
+    const widgetId = `tradingview_${ticker.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}`;
+    
+    // Determine theme based on body class
+    const theme = document.body.classList.contains('bright-mode') ? 'light' : 'dark';
+    
+    // Map interval to TradingView format
+    const intervalMap = {
+        '1': '1',
+        '5': '5',
+        '15': '15',
+        '60': '60',
+        'D': 'D',
+        'W': 'W'
+    };
+    
+    const tvInterval = intervalMap[currentChartInterval] || 'D';
+    
+    return `
+        <div id="${widgetId}" style="height: 600px; width: 100%;"></div>
+        <script type="text/javascript">
+            (function() {
+                const container = document.getElementById('${widgetId}');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                const script = document.createElement("script");
+                script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+                script.type = "text/javascript";
+                script.async = true;
+                script.innerHTML = JSON.stringify({
+                    "autosize": true,
+                    "symbol": "${ticker}",
+                    "interval": "${tvInterval}",
+                    "timezone": "Etc/UTC",
+                    "theme": "${theme}",
+                    "style": "1",
+                    "locale": "en",
+                    "details": true,
+                    "hide_side_toolbar": false,
+                    "hide_legend": false,
+                    "hide_volume": false,
+                    "hotlist": true,
+                    "enable_publishing": true,
+                    "hide_top_toolbar": false,
+                    "allow_symbol_change": true,
+                    "backgroundColor": "rgba(10, 10, 10, 1)",
+                    "gridColor": "rgba(42, 46, 57, 0.06)",
+                    "isTransparent": false,
+                    "studies": ["STD;MACD"],
+                    "container_id": "${widgetId}"
+                });
+                container.appendChild(script);
+            })();
+        </script>
+    `;
+}

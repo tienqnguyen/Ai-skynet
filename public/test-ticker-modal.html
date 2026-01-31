@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticker Modal Test</title>
+    <link rel="stylesheet" href="ticker-modal.css">
+    <style>
+        body {
+            background: #050505;
+            color: white;
+            font-family: monospace;
+            padding: 2rem;
+        }
+
+        button {
+            background: #d4ff00;
+            color: black;
+            padding: 1rem 2rem;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+
+        button:hover {
+            background: #b8e600;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Ticker Modal Test Page</h1>
+    <p>Click a button to test the ticker modal:</p>
+
+    <button onclick="openTickerModal('NVDA')">Test NVDA</button>
+    <button onclick="openTickerModal('AAPL')">Test AAPL</button>
+    <button onclick="openTickerModal('TSLA')">Test TSLA</button>
+
+    <!-- Ticker Modal HTML -->
+    <div id="ticker-modal">
+        <div id="ticker-modal-content">
+            <button id="ticker-modal-close">&times;</button>
+            <div class="ticker-modal-header">
+                <div
+                    style="width: 32px; height: 32px; display: flex; align-items: center; justify-center; border: 1px solid #d4ff00; background: rgba(212, 255, 0, 0.1);">
+                    <span style="color: #d4ff00; font-size: 20px;">📊</span>
+                </div>
+                <div>
+                    <div
+                        style="font-size: 0.65rem; color: #d4ff00; text-transform: uppercase; letter-spacing: 0.1em; font-weight: bold;">
+                        Sentinel Intelligence Node</div>
+                    <div id="ticker-modal-symbol"
+                        style="font-size: 1.5rem; font-weight: bold; font-family: monospace; color: white;"></div>
+                </div>
+            </div>
+            <div class="ticker-modal-body" id="ticker-modal-body">
+                <div class="ticker-loading">
+                    <div class="ticker-loading-spinner"></div>
+                    <span
+                        style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Loading
+                        Intelligence...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="ticker-modal.js"></script>
+
+    <script>
+        console.log('Test page loaded');
+        console.log('openTickerModal function:', typeof window.openTickerModal);
+    </script>
+</body>
+
+</html>

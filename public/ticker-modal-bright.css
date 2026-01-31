@@ -1,0 +1,161 @@
+/* Ticker Modal Bright Mode Overrides */
+
+/* ===== CLOSE BUTTON ===== */
+body.bright-mode #ticker-modal-close {
+    background: #f3f4f6 !important;
+    border-color: #d1d5db !important;
+    color: #111827 !important;
+}
+
+body.bright-mode #ticker-modal-close:hover {
+    background: #e5e7eb !important;
+    color: #000000 !important;
+}
+
+/* ===== MODAL HEADER ===== */
+body.bright-mode .ticker-modal-header {
+    background: #f9fafb !important;
+    border-bottom-color: #e5e7eb !important;
+}
+
+/* Ticker symbol text in header - DARK TEXT */
+body.bright-mode #ticker-modal-symbol {
+    color: #111827 !important;
+}
+
+/* "Sentinel Intelligence Node" text */
+body.bright-mode .ticker-modal-header div[style*="color: var(--neon-green)"] {
+    color: var(--accent-main) !important;
+}
+
+/* ===== MODAL BODY ===== */
+body.bright-mode .ticker-modal-body {
+    background: #f8f9fa !important;
+}
+
+/* ===== CHART SECTION ===== */
+body.bright-mode .ticker-chart-container {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+}
+
+/* Chart header */
+body.bright-mode .ticker-modal-body div[style*="background: rgba(0, 0, 0, 0.8)"] {
+    background: #f9fafb !important;
+    border-bottom-color: #e5e7eb !important;
+}
+
+/* Chart section container */
+body.bright-mode .ticker-modal-body>div>div>div[style*="background: #0a0a0a"] {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ===== METRICS SECTION - BRIGHTER BACKGROUND ===== */
+/* Finviz Fundamental Spectrum */
+body.bright-mode .ticker-modal-body>div>div:nth-child(2) {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+body.bright-mode .ticker-metric-card {
+    background: #f9fafb !important;
+    border-color: #e5e7eb !important;
+}
+
+body.bright-mode .ticker-metric-card:hover {
+    background: #ffffff !important;
+    border-color: var(--accent-main) !important;
+}
+
+body.bright-mode .ticker-metric-label {
+    color: #6b7280 !important;
+}
+
+body.bright-mode .ticker-metric-value {
+    color: #111827 !important;
+}
+
+/* ===== EXTERNAL LINKS SECTION ===== */
+body.bright-mode .ticker-external-link {
+    background: #f9fafb !important;
+    border-color: #e5e7eb !important;
+    color: #111827 !important;
+}
+
+body.bright-mode .ticker-external-link:hover {
+    background: #ffffff !important;
+    border-color: var(--accent-secondary) !important;
+    color: var(--accent-secondary) !important;
+}
+
+/* ===== NEWS FEED SECTION - BRIGHTER & EQUAL HEIGHT ===== */
+/* Finviz Intelligence Feed container */
+body.bright-mode .ticker-modal-body>div>div:last-child>div {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+}
+
+/* News feed header - brighter */
+body.bright-mode .ticker-modal-body div[style*="background: rgba(255, 255, 255, 0.03)"] {
+    background: #f9fafb !important;
+    border-bottom-color: #e5e7eb !important;
+}
+
+/* News feed content - remove max-height, fill available space */
+body.bright-mode #news-feed {
+    background: #ffffff !important;
+    max-height: none !important;
+    flex: 1 !important;
+    overflow-y: auto !important;
+}
+
+/* Override any inline max-height styles */
+body.bright-mode .ticker-modal-body div[style*="max-height: 600px"],
+body.bright-mode .ticker-modal-body div[style*="max-height: 400px"] {
+    max-height: none !important;
+    flex: 1 !important;
+}
+
+/* News items */
+body.bright-mode .ticker-news-item {
+    border-bottom-color: #e5e7eb !important;
+}
+
+body.bright-mode .ticker-news-item:hover {
+    background: #f9fafb !important;
+}
+
+body.bright-mode .ticker-news-title {
+    color: #111827 !important;
+}
+
+body.bright-mode .ticker-news-date {
+    color: #6b7280 !important;
+}
+
+/* ===== SECTION TITLES ===== */
+body.bright-mode .ticker-section-title {
+    color: #111827 !important;
+}
+
+/* ===== LAYOUT FIXES ===== */
+/* Equal height columns */
+body.bright-mode .ticker-modal-body>div>div:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+}
+
+/* Make all sections in columns have proper backgrounds */
+body.bright-mode .ticker-modal-body>div>div>div[style*="background: rgba(0, 0, 0"] {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}

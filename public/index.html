@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL - Neural Signal v3</title>
+    <meta name="description" content="AI-Powered Signal Processing Terminal for Trading and Market Intel.">
+    <meta name="keywords" content="AI, Trading, Signals, Crypto, Market Intelligence, Skynet">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="TERMINAL - Neural Signal v3">
+    <meta property="og:description" content="AI-Powered Signal Processing Terminal for Trading and Market Intel.">
+    <meta property="og:type" content="website">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Lexend:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <!-- Twitter Widgets -->
+    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+    <!-- Marked -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Ticker Modal Styles -->
+    <link rel="stylesheet" href="ticker-modal.css">
+
+    <style>
+        :root {
+            --neon-green: #d4ff00;
+            --neon-cyan: #00f5ff;
+            --glass-bg: rgba(10, 12, 16, 0.95);
+            --border-color: rgba(212, 255, 0, 0.2);
+            --deep-black: #050505;
+            --text-secondary: #94a3b8;
+            --discord-blurple: #5865F2;
+
+            /* Enhanced Defaults */
+            --text-primary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --bg-input: transparent;
+            --input-placeholder: #374151;
+            --accent-main: #d4ff00;
+            --accent-secondary: #00f5ff;
+            --bg-panel: rgba(10, 12, 16, 0.95);
+        }
+
+        body.bright-mode {
+            --deep-black: #f9fafb;
+            /* Tailwind Gray 50 - Modern light background */
+            --glass-bg: rgba(255, 255, 255, 1);
+            --border-color: rgba(229, 231, 235, 1);
+            /* Tailwind Gray 200 */
+            --text-primary: #111827;
+            /* Tailwind Gray 900 - Deep black text */
+            --text-muted: #6b7280;
+            /* Tailwind Gray 500 */
+            --text-secondary: #9ca3af;
+            /* Tailwind Gray 400 */
+            color: var(--text-primary);
+            --input-placeholder: #9ca3af;
+
+            /* Modern Tailwind-inspired Accents */
+            --accent-main: #f97316;
+            /* Tailwind Orange 500 */
+            --accent-secondary: #3b82f6;
+            /* Tailwind Blue 500 */
+            --bg-panel: #ffffff;
+
+            /* Override Neon Variables */
+            --neon-green: var(--accent-main);
+            --neon-cyan: var(--accent-secondary);
+        }
+
+        body.bright-mode .glass-panel {
+            background: var(--bg-panel);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        body.bright-mode #bg-grid {
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+        }
+
+        body.bright-mode #bg-vignette {
+            display: none;
+        }
+
+        body.bright-mode .prose strong {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .message-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-left: 3px solid transparent;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        body.bright-mode .message-card:hover {
+            background: #f9fafb;
+            border-left-color: var(--accent-main);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.bright-mode .terminal-font {
+            font-weight: 500;
+        }
+
+        /* Input Area Fixes */
+        body.bright-mode #terminal-input-area {
+            background: #ffffff !important;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        body.bright-mode #chat-input {
+            color: var(--text-primary) !important;
+            font-weight: 400;
+        }
+
+        body.bright-mode .prose {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .prose a {
+            color: var(--accent-secondary);
+            font-weight: 500;
+        }
+
+        body.bright-mode .prose strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        body.bright-mode .prose code {
+            color: var(--accent-main);
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+            border: 1px solid #e5e7eb;
+        }
+
+        /* Bright Mode: Clock and Sidebar Fixes */
+        body.bright-mode #clock {
+            color: var(--text-primary) !important;
+        }
+
+        body.bright-mode .sidebar-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 1px solid var(--border-color);
+        }
+
+        /* Bright Mode: Input Placeholder */
+        body.bright-mode #chat-input::placeholder {
+            color: #a8a8a8 !important;
+            opacity: 1;
+        }
+
+        body.bright-mode .instruction-glow {
+            color: var(--accent-main);
+            text-shadow: none;
+        }
+
+        body.bright-mode .input-bracket {
+            border-left-color: rgba(215, 218, 220, 0.5);
+        }
+
+        body.bright-mode #terminal-input-area:focus-within .input-bracket {
+            border-left-color: var(--accent-main);
+        }
+
+        /* Bright Mode: Modal Fixes */
+        body.bright-mode #media-modal {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        body.bright-mode #ticker-modal {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        body.bright-mode #ticker-modal-content {
+            background: #ffffff;
+            border-color: var(--border-color);
+        }
+
+        body.bright-mode .ticker-modal-header {
+            background: #f6f7f8;
+            border-bottom-color: var(--border-color);
+        }
+
+        body.bright-mode .ticker-modal-body {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-section-title {
+            color: var(--accent-main);
+        }
+
+        body.bright-mode .ticker-metric-label {
+            color: var(--text-muted);
+        }
+
+        body.bright-mode .ticker-metric-value {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-metric-value.positive {
+            color: #059669;
+        }
+
+        body.bright-mode .ticker-news-title {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-news-date {
+            color: var(--text-muted);
+        }
+
+        /* Bright Mode: Footer */
+        body.bright-mode footer {
+            background: #ffffff;
+            border-top-color: var(--border-color);
+        }
+
+        body.bright-mode .animate-marquee {
+            color: var(--text-muted);
+        }
+
+        /* Bright Mode: Sidebar Improvements */
+        body.bright-mode .sidebar-panel {
+            background: #ffffff;
+            border-left: 1px solid #e5e7eb;
+            box-shadow: -4px 0 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Bright Mode: Ticker Modal Improvements */
+        body.bright-mode #ticker-modal {
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        body.bright-mode #ticker-modal-content {
+            background: #ffffff;
+            border-color: #e5e7eb;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body.bright-mode .ticker-modal-header {
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        body.bright-mode .ticker-modal-body {
+            color: var(--text-primary);
+            background: #ffffff;
+        }
+
+        body.bright-mode .ticker-section-title {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-metric-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+
+        body.bright-mode .ticker-metric-card:hover {
+            background: #ffffff;
+            border-color: var(--accent-main);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        body.bright-mode .ticker-metric-label {
+            color: var(--text-muted);
+        }
+
+        body.bright-mode .ticker-metric-value {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-metric-value.positive {
+            color: #16a34a;
+            /* Tailwind Green 600 */
+        }
+
+        body.bright-mode .ticker-metric-value.negative {
+            color: #dc2626;
+            /* Tailwind Red 600 */
+        }
+
+        body.bright-mode .ticker-news-item {
+            border-bottom-color: #e5e7eb;
+        }
+
+        body.bright-mode .ticker-news-item:hover {
+            background: #f9fafb;
+        }
+
+        body.bright-mode .ticker-news-title {
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-news-date {
+            color: var(--text-muted);
+        }
+
+        body.bright-mode .ticker-external-link {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            color: var(--text-primary);
+        }
+
+        body.bright-mode .ticker-external-link:hover {
+            background: #ffffff;
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+        }
+
+        body {
+            background-color: var(--deep-black);
+            color: var(--text-primary);
+            font-family: 'Lexend', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(212, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(212, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        #bg-vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, #000 120%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .terminal-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 50;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(212, 255, 0, 0.02) 50%, rgba(0, 0, 0, 0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% {
+                bottom: 100%;
+            }
+
+            100% {
+                bottom: -100px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--deep-black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .message-card {
+            border-left: 2px solid var(--border-color);
+            background: linear-gradient(90deg, rgba(212, 255, 0, 0.01) 0%, transparent 100%);
+            transition: all 0.2s;
+        }
+
+        .message-card:hover {
+            border-left-color: var(--neon-green);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .prose a {
+            color: var(--neon-cyan);
+            text-decoration: underline;
+        }
+
+        .prose strong {
+            color: white;
+        }
+
+        .prose code {
+            color: var(--neon-green);
+            background: #000;
+            padding: 2px 4px;
+        }
+
+        /* Word wrap and overflow handling */
+        .message-card,
+        .prose,
+        .prose p,
+        .prose a {
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        .message-card {
+            overflow: hidden;
+        }
+
+        /* Discord Button */
+        .btn-discord {
+            background: var(--discord-blurple);
+            color: white;
+            border: none;
+        }
+
+        .btn-discord:hover {
+            background: #4752c4;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .logo-rotate {
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Custom Scroll Area */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Input Refinement: Phase 2 */
+        #terminal-input-area {
+            border-bottom: 1px solid rgba(212, 255, 0, 0.1);
+            background: rgba(5, 5, 5, 0.8);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        #terminal-input-area:focus-within {
+            background: rgba(10, 12, 16, 0.98);
+        }
+
+        #terminal-input-area::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -1px;
+            width: 0;
+            height: 1px;
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+
+        #terminal-input-area:focus-within::after {
+            width: 100%;
+        }
+
+        .instruction-glow {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(212, 255, 0, 0.6);
+            font-weight: 800;
+        }
+
+        .input-bracket {
+            border-left: 2px solid rgba(212, 255, 0, 0.1);
+            margin-left: 0.75rem;
+            padding-left: 1rem;
+            transition: border-left-color 0.3s ease;
+        }
+
+        #terminal-input-area:focus-within .input-bracket {
+            border-left-color: var(--neon-green);
+        }
+
+        #chat-input {
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            color: #d1d5db;
+            caret-color: var(--neon-green);
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            transition: color 0.3s ease;
+        }
+
+        #chat-input:focus {
+            color: white;
+            text-shadow: 0 0 2px rgba(255, 255, 255, 0.1);
+        }
+
+        #chat-input::placeholder {
+            color: rgba(212, 255, 0, 0.35);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            font-weight: bold;
+        }
+
+        /* Masonry Feed System */
+        #blog-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        #columns-wrapper {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            flex: 1;
+        }
+
+        .feed-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-width: 0;
+            /* Prevents overflow in flex */
+        }
+
+        #loading-history {
+            width: 100%;
+            border-top: 1px dashed rgba(212, 255, 0, 0.1);
+            margin-top: 2rem;
+            padding-top: 2rem;
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            #columns-wrapper {
+                flex-direction: column;
+            }
+        }
+
+        /* Lightbox Modal */
+        #media-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(15px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: zoom-out;
+        }
+
+        #media-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #modal-content {
+            margin: auto;
+            max-width: 95vw;
+            max-height: 95vh;
+            object-fit: contain;
+            border: 1px solid rgba(212, 255, 0, 0.2);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: default;
+        }
+
+        #media-modal.active #modal-content {
+            transform: scale(1);
+        }
+
+        #modal-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 1001;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        #modal-close:hover {
+            opacity: 1;
+        }
+
+        /* Ticker & Signal Tooltips */
+        #ticker-tooltip,
+        #signal-tooltip {
+            position: fixed;
+            display: none;
+            z-index: 9999;
+            background: #000;
+            border: 1px solid var(--neon-green);
+            border-radius: 4px;
+            padding: 4px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+            /* Let clicks pass through */
+        }
+    </style>
+</head>
+
+<body>
+    <div id="bg-grid"></div>
+    <div id="bg-vignette"></div>
+
+    <div id="wrapper" class="max-w-[1980px] mx-auto w-full h-full flex flex-col relative border-x border-white/5">
+        <!-- HEADER -->
+        <header
+            class="glass-panel border-b border-[var(--border-color)] h-12 flex items-center justify-between px-4 shrink-0 z-30">
+            <div class="flex items-center gap-4 shrink-0">
+                <div class="w-8 h-8 flex items-center justify-center border border-[var(--neon-green)]">
+                    <span class="font-bold text-[var(--neon-green)] terminal-font logo-rotate">+</span>
+                </div>
+                <h1 class="text-lg font-bold tracking-tight terminal-font">
+                    NEURAL<span class="text-[var(--neon-green)]">_SIGNAL</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Theme Toggle -->
+                <button id="theme-toggle-btn"
+                    class="text-[10px] text-[var(--neon-green)] border border-[var(--neon-green)]/50 px-2 py-1 hover:bg-[var(--neon-green)] hover:text-black transition-colors terminal-font uppercase font-bold">
+                    [☼ BRIGHT]
+                </button>
+
+                <!-- Column Toggle Button -->
+                <button id="column-toggle-btn"
+                    class="text-[10px] text-[var(--neon-cyan)] border border-[var(--neon-cyan)]/50 px-2 py-1 hover:bg-[var(--neon-cyan)] hover:text-black transition-colors terminal-font uppercase font-bold">
+                    [⚏ 2-COL]
+                </button>
+
+                <div id="user-info-header" class="hidden items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-[10px] text-[var(--neon-cyan)] uppercase tracking-wider">OPERATOR</p>
+                        <p id="username-header" class="text-xs font-bold terminal-font text-white">Guest</p>
+                    </div>
+                    <img id="avatar-header" src="" class="w-8 h-8 rounded border border-[var(--neon-green)]">
+                    <a href="/auth/logout" class="text-[10px] text-red-500 hover:text-red-400 terminal-font">[EXIT]</a>
+                </div>
+
+                <div id="login-btn-header">
+                    <a href="/auth/discord"
+                        class="btn-discord text-xs px-4 py-2 rounded flex items-center gap-2 terminal-font font-bold transition-all">
+                        <span>CONNECT DISCORD</span>
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-[var(--neon-green)] animate-pulse"></div>
+                    <span class="text-[10px] text-gray-400 font-mono hidden lg:inline">SYNCED</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- INPUT BAND (Align with Site Header Padding) -->
+        <div id="terminal-input-area"
+            class="min-h-[100px] border-b border-[var(--border-color)] bg-black/40 flex flex-col px-6 py-4 shrink-0 z-20 overflow-visible w-full max-w-full">
+
+            <div class="flex items-center gap-4 w-full max-w-full min-h-[60px]">
+                <span
+                    class="text-[var(--neon-green)] terminal-font font-bold instruction-glow flex-shrink-0 text-lg">&gt;&gt;</span>
+
+                <div class="flex-1 relative flex flex-col input-bracket min-w-0 max-w-full h-full justify-center">
+                    <textarea id="chat-input" rows="1" maxlength="2000"
+                        class="w-full bg-transparent border-0 text-base placeholder-gray-700 focus:ring-0 terminal-font resize-none p-0 overflow-y-auto min-h-[40px] max-h-[200px] break-words whitespace-pre-wrap text-center"
+                        style="color: var(--text-primary);"
+                        placeholder="⚠️ CONNECT DISCORD TO POST • ENTER ANALYSIS • SIGNALS • MARKET INSIGHTS..."
+                        disabled></textarea>
+
+                    <!-- Character Counter -->
+                    <div id="char-counter"
+                        class="text-[9px] text-gray-600 terminal-font mt-1 hidden absolute -bottom-5 left-0">
+                        <span id="char-count">0</span>/2000
+                    </div>
+                </div>
+
+                <!-- Image Previews (Right Side) -->
+                <div id="image-previews"
+                    class="hidden flex-wrap gap-2 items-center border-l border-white/10 pl-4 min-h-[40px]">
+                    <!-- Images will be added here dynamically -->
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-6 flex-shrink-0 pl-4 border-l border-white/10 h-full">
+                    <label id="upload-btn"
+                        class="cursor-pointer text-xs text-[var(--neon-cyan)] opacity-70 hover:opacity-100 terminal-font flex items-center gap-1 transition-all relative group hover:text-[var(--neon-green)] hover:drop-shadow-[0_0_5px_var(--neon-green)]">
+                        <span class="font-bold tracking-wide">[UPLOAD]</span>
+                        <input type="file" id="image-input"
+                            accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,image/svg+xml"
+                            multiple
+                            style="opacity: 0; position: absolute; inset: 0; cursor: pointer; width: 100%; height: 100%;"
+                            disabled>
+                    </label>
+                    <button id="ai-toggle"
+                        class="text-xs text-gray-500 hover:text-[var(--neon-green)] terminal-font uppercase transition-colors tracking-wide font-bold"
+                        disabled>
+                        [AI: OFF]
+                    </button>
+                    <button id="submit-btn"
+                        class="bg-[var(--neon-green)]/10 text-[var(--neon-green)] border border-[var(--neon-green)] px-6 py-2 text-xs terminal-font hover:bg-[var(--neon-green)] hover:text-black transition-all font-bold disabled:opacity-50 tracking-wider shadow-[0_0_10px_rgba(212,255,0,0.1)]"
+                        disabled>
+                        [EXECUTE]
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN BODY -->
+        <div class="flex flex-1 overflow-hidden">
+
+            <!-- CENTER FEED -->
+            <main class="flex-1 flex flex-col relative min-w-0">
+                <div id="terminal-content" class="flex-1 overflow-y-auto p-6 custom-scrollbar scroll-smooth">
+                    <div class="w-full flex flex-col gap-4">
+                        <div class="scanline"></div>
+                        <div id="blog-stream" class="pb-10">
+                            <div id="columns-wrapper">
+                                <div id="col-left" class="feed-column"></div>
+                                <div id="col-right" class="feed-column"></div>
+                            </div>
+                            <!-- Loading Spinner -->
+                            <div id="loading-history" class="hidden">
+                                <span
+                                    class="inline-block animate-spin w-4 h-4 border-2 border-[var(--neon-cyan)] border-t-transparent rounded-full mr-2"></span>
+                                <span
+                                    class="text-xs text-[var(--neon-cyan)] terminal-font">RETRIEVING_ARCHIVES...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- RIGHT SIDEBAR (Always Visible) -->
+            <aside
+                class="w-[26rem] sidebar-panel flex flex-col p-6 shrink-0 z-20 backdrop-blur-sm overflow-y-auto hide-scrollbar">
+
+                <div class="mb-10">
+                    <h3
+                        class="text-[10px] font-bold text-[var(--neon-green)] uppercase mb-6 tracking-[0.2em] border-b border-white/5 pb-2">
+                        TRADING_SIGNALS</h3>
+                    <div id="trading-signals-container"
+                        class="flex flex-col gap-3 min-h-[50px] max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+                        <span class="text-gray-700 text-[10px] lowercase italic terminal-font">awaiting
+                            signals...</span>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3
+                        class="text-[10px] font-bold text-[var(--neon-green)] uppercase mb-6 tracking-[0.2em] border-b border-white/5 pb-2">
+                        Active_Tickers</h3>
+                    <div id="ticker-cloud" class="flex flex-wrap gap-2">
+                        <span class="text-gray-700 text-[10px] lowercase italic terminal-font">fetching system
+                            data...</span>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3
+                        class="text-[10px] font-bold text-[var(--neon-cyan)] uppercase mb-6 tracking-[0.2em] border-b border-white/5 pb-2">
+                        System_Tags</h3>
+                    <div id="tag-cloud" class="flex flex-wrap gap-2">
+                        <span class="text-gray-700 text-[10px] lowercase italic terminal-font">scanning
+                            keywords...</span>
+                    </div>
+                </div>
+
+                <!-- SKYNET Intelligence Feed -->
+                <div class="mb-10 flex-1">
+                    <h3
+                        class="text-[10px] font-bold text-red-500 uppercase mb-6 tracking-[0.2em] border-b border-red-500/20 pb-2 flex items-center gap-2">
+                        <span class="animate-pulse">⚡</span>
+                        SKYNET_INTELLIGENCE
+                    </h3>
+                    <div id="skynet-feed"
+                        class="flex flex-col gap-3 min-h-[50px] max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+                        <span class="text-gray-700 text-[10px] lowercase italic terminal-font">awaiting uplink...</span>
+                    </div>
+                </div>
+
+                <div class="mt-auto">
+                    <div class="p-4 border border-white/5 bg-black/40 rounded flex flex-col items-center">
+                        <p class="text-[9px] text-gray-500 uppercase tracking-widest mb-1">Local Terminal Time</p>
+                        <p class="text-lg font-bold text-white terminal-font font-mono" id="clock">00:00:00</p>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer
+            class="h-6 border-t border-[var(--border-color)] bg-[var(--deep-black)] flex items-center px-4 shrink-0 z-30">
+            <div class="bg-[var(--neon-green)] text-black text-[9px] font-bold px-2 mr-3 leading-tight">SYSTEM</div>
+            <div class="flex-1 overflow-hidden h-full flex items-center">
+                <div class="whitespace-nowrap animate-marquee text-[10px] terminal-font text-gray-500">
+                    BOOT_SEQUENCE_COMPLETE // NODE_ACTIVE // SECURE_CHANNEL_READY // SYNC_STATUS_OK //
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="app.js?v=17"></script>
+    <script src="ticker-modal.js"></script>
+
+    <script>
+        setInterval(() => {
+            const now = new Date();
+            const el = document.getElementById('clock');
+            if (el) el.innerText = now.toLocaleTimeString('en-US', { hour12: false });
+        }, 1000);
+    </script>
+
+    <style>
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+    <!-- Lightbox Modal -->
+    <div id="media-modal">
+        <span id="modal-close">&times;</span>
+        <img id="modal-content" src="" alt="Zoomed view">
+    </div>
+
+    <!-- Ticker Detail Modal -->
+    <div id="ticker-modal">
+        <div id="ticker-modal-content">
+            <button id="ticker-modal-close">&times;</button>
+            <div class="ticker-modal-header">
+                <div
+                    style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--neon-green); background: rgba(212, 255, 0, 0.1); border-radius: 4px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="var(--neon-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <div
+                        style="font-size: 0.65rem; color: var(--neon-green); text-transform: uppercase; letter-spacing: 0.1em; font-weight: bold;">
+                        Sentinel Intelligence Node</div>
+                    <div id="ticker-modal-symbol"
+                        style="font-size: 1.5rem; font-weight: bold; font-family: 'JetBrains Mono', monospace; color: white;">
+                    </div>
+                </div>
+            </div>
+            <div class="ticker-modal-body" id="ticker-modal-body">
+                <div class="ticker-loading">
+                    <div class="ticker-loading-spinner"></div>
+                    <span
+                        style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Loading
+                        Intelligence...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+    </div>
+
+    <!-- Ticker Chart Tooltip -->
+    <div id="ticker-tooltip"></div>
+    <!-- Trading Signal Tooltip -->
+    <div id="signal-tooltip"></div>
+
+    <!-- AI QUICK CHAT WIDGET -->
+    <div id="ai-chat-widget-container" class="fixed bottom-8 right-8 z-50 flex flex-col items-end pointer-events-none">
+        <!-- Chat Window -->
+        <div id="ai-chat-window"
+            class="pointer-events-auto bg-[#0a0f0f] border border-[var(--neon-cyan)] rounded-lg w-80 h-96 shadow-2xl mb-4 transition-all opacity-0 translate-y-4 hidden flex flex-col font-mono text-xs overflow-hidden backdrop-blur-md">
+            <!-- Header -->
+            <div
+                class="flex justify-between items-center p-2 border-b border-[var(--neon-cyan)] bg-[var(--neon-cyan)]/10">
+                <div class="flex items-center gap-2">
+                    <span class="text-[var(--neon-cyan)]">🤖</span>
+                    <span class="font-bold text-[var(--neon-cyan)] tracking-widest text-[10px]">AI_UPLINK</span>
+                </div>
+                <button id="ai-chat-close"
+                    class="text-[var(--neon-cyan)] hover:text-white opacity-70 hover:opacity-100">✕</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3 space-y-3 bg-black/50 custom-scrollbar">
+                <div class="text-gray-500 italic text-[10px] text-center mt-4">
+                    Ready for quick analysis.<br>
+                    Paste Text, URL, or Image + Ctrl-V.
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="p-2 border-t border-[var(--neon-cyan)]/30 bg-black/80">
+                <!-- Image Preview (Mini) -->
+                <div id="ai-chat-preview" class="hidden mb-2 relative inline-block">
+                    <img id="ai-chat-preview-img" class="h-10 rounded border border-gray-600">
+                    <button onclick="clearQuickChatImage()"
+                        class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-3 h-3 flex items-center justify-center text-[8px] hover:bg-red-600">×</button>
+                </div>
+
+                <div class="flex gap-2 items-center">
+                    <input type="text" id="ai-chat-input"
+                        class="flex-1 bg-transparent text-[var(--text-primary)] outline-none placeholder-gray-700"
+                        placeholder="Command...">
+                    <button id="ai-chat-submit"
+                        class="text-[var(--neon-cyan)] hover:text-white transition-transform hover:scale-110">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Button -->
+        <button id="ai-chat-toggle"
+            class="pointer-events-auto bg-black border border-[var(--neon-cyan)] text-[var(--neon-cyan)] w-10 h-10 rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(0,255,255,0.3)] hover:bg-[var(--neon-cyan)] hover:text-black transition-all hover:shadow-[0_0_20px_var(--neon-cyan)]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+        </button>
+    </div>
+</body>
+
+</html>

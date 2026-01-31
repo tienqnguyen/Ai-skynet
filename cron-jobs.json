@@ -1,0 +1,91 @@
+[
+  {
+    "id": "default_1",
+    "name": "RSS Feed Check",
+    "schedule": "*/5 * * * *",
+    "url": "http://localhost:3000/api/signal?signal=rss",
+    "description": "Check RSS feeds every 5 minutes",
+    "status": "active",
+    "lastRun": "2026-01-31T21:15:00.635Z"
+  },
+  {
+    "id": "default_2",
+    "name": "Market News Analysis",
+    "schedule": "*/10 * * * *",
+    "url": "http://localhost:3000/api/signal?signal=analyze&url=https://finance.yahoo.com/news&prompt=Summarize+latest+market+news",
+    "description": "Analyze Yahoo Finance news every 10 minutes",
+    "status": "active",
+    "lastRun": "2026-01-31T21:10:00.885Z"
+  },
+  {
+    "id": "default_3",
+    "name": "TradingView Screenshot",
+    "schedule": "*/15 * * * *",
+    "url": "http://localhost:3000/api/signal?signal=screenshot&url=https://www.tradingview.com/chart/&prompt=Capture+market+charts",
+    "description": "Screenshot TradingView charts every 15 minutes",
+    "status": "active",
+    "lastRun": "2026-01-31T21:15:14.242Z"
+  },
+  {
+    "id": "default_4",
+    "name": "Crypto Market Update",
+    "schedule": "*/20 * * * *",
+    "url": "http://localhost:3000/api/signal?signal=analyze&url=https://www.investing.com/crypto/&prompt=Analyze+crypto+market+trends",
+    "description": "Analyze crypto market every 20 minutes",
+    "status": "active",
+    "lastRun": "2026-01-31T21:00:00.533Z"
+  },
+  {
+    "id": "default_5",
+    "name": "Stock Screener",
+    "schedule": "*/30 * * * *",
+    "url": "http://localhost:3000/api/signal?signal=analyze&url=https://finviz.com/screener.ashx&prompt=Find+top+gainers+and+losers",
+    "description": "Screen stocks every 30 minutes",
+    "status": "active",
+    "lastRun": "2026-01-31T21:00:01.426Z"
+  },
+  {
+    "id": "default_6",
+    "name": "Economic Calendar",
+    "schedule": "0 */1 * * *",
+    "url": "http://localhost:3000/api/signal?signal=analyze&url=https://www.investing.com/economic-calendar/&prompt=Check+upcoming+economic+events",
+    "description": "Check economic calendar hourly",
+    "status": "active",
+    "lastRun": "2026-01-31T21:00:00.530Z"
+  },
+  {
+    "id": "default_7",
+    "name": "Sector Performance",
+    "schedule": "15 */1 * * *",
+    "url": "http://localhost:3000/api/signal?signal=screenshot&url=https://finviz.com/groups.ashx&prompt=Capture+sector+performance",
+    "description": "Check sector performance hourly at :15",
+    "status": "active",
+    "lastRun": "2026-01-31T21:15:06.450Z"
+  },
+  {
+    "id": "default_8",
+    "name": "Trending Stocks",
+    "schedule": "30 */1 * * *",
+    "url": "http://localhost:3000/api/signal?signal=analyze&url=https://finance.yahoo.com/trending-tickers&prompt=Analyze+trending+stocks",
+    "description": "Check trending stocks hourly at :30",
+    "status": "active",
+    "lastRun": "2026-01-31T20:30:01.049Z"
+  },
+  {
+    "id": "default_9",
+    "name": "Market Sentiment",
+    "schedule": "45 */1 * * *",
+    "url": "http://localhost:3000/api/signal?signal=analyze&url=https://www.marketwatch.com/&prompt=Gauge+market+sentiment",
+    "description": "Analyze market sentiment hourly at :45",
+    "status": "active",
+    "lastRun": "2026-01-31T20:45:04.329Z"
+  },
+  {
+    "id": "default_10",
+    "name": "Futures Overview",
+    "schedule": "0 */1 * * *",
+    "url": "http://localhost:3000/api/signal?signal=screenshot&url=https://www.investing.com/indices/indices-futures&prompt=Capture+futures+data",
+    "description": "Capture futures data hourly",
+    "status": "paused"
+  }
+]

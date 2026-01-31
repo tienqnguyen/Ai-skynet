@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cron Job Admin - Signal AI</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-box h1 {
+            color: #d4ff00;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .login-box p {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+        }
+
+        .admin-screen {
+            display: none;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #d4ff00;
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #d4ff00;
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background: #b8e600;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #d4ff00;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card h2 {
+            color: #00f5ff;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cron-list {
+            list-style: none;
+        }
+
+        .cron-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .cron-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .cron-item-name {
+            font-weight: 600;
+            color: #d4ff00;
+        }
+
+        .cron-item-schedule {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        .cron-item-url {
+            font-size: 0.75rem;
+            color: #64748b;
+            word-break: break-all;
+        }
+
+        .cron-item-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status-paused {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: #d4ff00;
+            font-size: 1.25rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: #e2e8f0;
+        }
+
+        .help-text {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>🔒 Admin Access</h1>
+            <p>Enter password to manage cron jobs</p>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="passwordInput" placeholder="Enter password">
+            </div>
+            <button id="loginBtn" class="btn btn-primary" style="width: 100%;">Login</button>
+        </div>
+    </div>
+
+    <!-- Admin Screen -->
+    <div class="admin-screen" id="adminScreen">
+        <div class="container">
+            <div class="header">
+                <h1>⏰ Cron Job Manager</h1>
+                <div style="display: flex; gap: 1rem;">
+                    <button id="addJobBtn" class="btn btn-primary">+ Add Cron Job</button>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h2>📋 Active Cron Jobs</h2>
+                    <ul class="cron-list" id="cronList">
+                        <li style="text-align: center; color: #64748b; padding: 2rem;">No cron jobs configured</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Quick Stats</h2>
+                    <div style="display: grid; gap: 1rem; margin-top: 1rem;">
+                        <div>
+                            <div style="color: #94a3b8; font-size: 0.75rem; margin-bottom: 0.25rem;">Total Jobs</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #d4ff00;" id="totalJobs">0</div>
+                        </div>
+                        <div>
+                            <div style="color: #94a3b8; font-size: 0.75rem; margin-bottom: 0.25rem;">Active Jobs</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;" id="activeJobs">0</div>
+                        </div>
+                        <div>
+                            <div style="color: #94a3b8; font-size: 0.75rem; margin-bottom: 0.25rem;">Paused Jobs</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #fbbf24;" id="pausedJobs">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="cronModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Cron Job</h2>
+                <button id="closeModalBtn" class="close-modal">&times;</button>
+            </div>
+            <form id="cronForm">
+                <div class="input-group">
+                    <label>Job Name</label>
+                    <input type="text" id="jobName" required placeholder="e.g., Daily Market Analysis">
+                </div>
+                <div class="input-group">
+                    <label>Schedule (Cron Expression)</label>
+                    <input type="text" id="jobSchedule" required placeholder="e.g., 0 9 * * * (Every day at 9 AM)">
+                    <div class="help-text">Format: minute hour day month weekday</div>
+                </div>
+                <div class="input-group">
+                    <label>Endpoint URL</label>
+                    <input type="url" id="jobUrl" required placeholder="http://localhost:3000/api/signal?signal=...">
+                    <div class="help-text">Full URL to trigger (including parameters)</div>
+                </div>
+                <div class="input-group">
+                    <label>Description (Optional)</label>
+                    <textarea id="jobDescription" rows="3" placeholder="What does this job do?"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Save Job</button>
+                    <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = '0311';
+        let cronJobs = [];
+        let editingIndex = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check for saved login
+            if (localStorage.getItem('adminAuthenticated') === 'true') {
+                showAdminScreen();
+            }
+
+            // Event delegation for cron list
+            document.getElementById('cronList').addEventListener('click', (e) => {
+                const target = e.target;
+                const button = target.closest('button');
+
+                if (!button) return;
+
+                const action = button.dataset.action;
+                const index = parseInt(button.dataset.index);
+
+                if (action === 'run') triggerJob(index);
+                if (action === 'toggle') toggleStatus(index);
+                if (action === 'edit') editJob(index);
+                if (action === 'delete') deleteJob(index);
+            });
+
+            // Static event listeners
+            document.getElementById('loginBtn').addEventListener('click', login);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('addJobBtn').addEventListener('click', openAddModal);
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+            document.getElementById('cronForm').addEventListener('submit', saveCronJob);
+
+            // Password enter key
+            document.getElementById('passwordInput')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+        });
+
+        // Load cron jobs from API
+        async function loadCronJobs() {
+            try {
+                const response = await fetch('/api/cron');
+                const data = await response.json();
+                if (data.status === 'success') {
+                    cronJobs = data.data;
+                    renderCronJobs();
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+                document.getElementById('cronList').innerHTML = '<li style="text-align: center; color: #ef4444; padding: 2rem;">Error loading jobs from server</li>';
+            }
+        }
+
+        function showAdminScreen() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminScreen').style.display = 'block';
+            loadCronJobs();
+        }
+
+        // Login
+        function login() {
+            const password = document.getElementById('passwordInput').value;
+            if (password === PASSWORD) {
+                localStorage.setItem('adminAuthenticated', 'true');
+                showAdminScreen();
+            } else {
+                alert('Incorrect password');
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('adminAuthenticated');
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('adminScreen').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        // Open add modal
+        function openAddModal() {
+            editingIndex = null;
+            document.getElementById('modalTitle').textContent = 'Add Cron Job';
+            document.getElementById('jobName').value = '';
+            document.getElementById('jobSchedule').value = '';
+            document.getElementById('jobUrl').value = '';
+            document.getElementById('jobDescription').value = '';
+            document.getElementById('cronModal').classList.add('active');
+        }
+
+        // Open edit modal
+        function editJob(index) {
+            editingIndex = index;
+            const job = cronJobs[index];
+            document.getElementById('modalTitle').textContent = 'Edit Cron Job';
+            document.getElementById('jobName').value = job.name;
+            document.getElementById('jobSchedule').value = job.schedule;
+            document.getElementById('jobUrl').value = job.url;
+            document.getElementById('jobDescription').value = job.description || '';
+            document.getElementById('cronModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('cronModal').classList.remove('active');
+        }
+
+        // Save cron job
+        async function saveCronJob(event) {
+            event.preventDefault();
+            const jobData = {
+                name: document.getElementById('jobName').value,
+                schedule: document.getElementById('jobSchedule').value,
+                url: document.getElementById('jobUrl').value,
+                description: document.getElementById('jobDescription').value
+            };
+
+            try {
+                let response;
+                if (editingIndex !== null) {
+                    const id = cronJobs[editingIndex].id;
+                    response = await fetch(`/api/cron/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(jobData)
+                    });
+                } else {
+                    response = await fetch('/api/cron', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(jobData)
+                    });
+                }
+
+                const result = await response.json();
+                if (result.status === 'success') {
+                    closeModal();
+                    loadCronJobs();
+                } else {
+                    alert('Error saving job: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error saving job: ' + error.message);
+            }
+        }
+
+        // Delete job
+        async function deleteJob(index) {
+            if (confirm('Are you sure you want to delete this cron job?')) {
+                const id = cronJobs[index].id;
+                try {
+                    const response = await fetch(`/api/cron/${id}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.status === 'success') {
+                        loadCronJobs();
+                    } else {
+                        alert('Error deleting job: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('Error deleting job: ' + error.message);
+                }
+            }
+        }
+
+        // Toggle job status
+        async function toggleStatus(index) {
+            const id = cronJobs[index].id;
+            try {
+                const response = await fetch(`/api/cron/${id}/toggle`, { method: 'POST' });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    loadCronJobs();
+                } else {
+                    alert('Error toggling status: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error toggling status: ' + error.message);
+            }
+        }
+
+        // Trigger job manually
+        async function triggerJob(index) {
+            const id = cronJobs[index].id;
+            try {
+                const response = await fetch(`/api/cron/${id}/run`, { method: 'POST' });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    alert(`Job triggered successfully!\n\nResponse: ${JSON.stringify(result.data, null, 2)}`);
+                    loadCronJobs();
+                } else {
+                    alert('Error triggering job: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error triggering job: ' + error.message);
+            }
+        }
+
+        // Render cron jobs
+        function renderCronJobs() {
+            const list = document.getElementById('cronList');
+            if (cronJobs.length === 0) {
+                list.innerHTML = '<li style="text-align: center; color: #64748b; padding: 2rem;">No cron jobs configured</li>';
+            } else {
+                list.innerHTML = cronJobs.map((job, index) => `
+                    <li class="cron-item">
+                        <div class="cron-item-header">
+                            <span class="cron-item-name">${job.name}</span>
+                            <span class="status-badge ${job.status === 'active' ? 'status-active' : 'status-paused'}">
+                                ${job.status.toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="cron-item-schedule">📅 ${job.schedule}</div>
+                        <div class="cron-item-url">🔗 ${job.url}</div>
+                        ${job.description ? `<div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.5rem;">${job.description}</div>` : ''}
+                        <div class="cron-item-actions">
+                            <button class="btn btn-success" data-action="run" data-index="${index}" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">▶ Run Now</button>
+                            <button class="btn btn-secondary" data-action="toggle" data-index="${index}" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">${job.status === 'active' ? '⏸ Pause' : '▶ Resume'}</button>
+                            <button class="btn btn-secondary" data-action="edit" data-index="${index}" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">✏ Edit</button>
+                            <button class="btn btn-danger" data-action="delete" data-index="${index}" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">🗑 Delete</button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            // Update stats
+            document.getElementById('totalJobs').textContent = cronJobs.length;
+            document.getElementById('activeJobs').textContent = cronJobs.filter(j => j.status === 'active').length;
+            document.getElementById('pausedJobs').textContent = cronJobs.filter(j => j.status === 'paused').length;
+        }
+    </script>
+</body>
+
+</html>
