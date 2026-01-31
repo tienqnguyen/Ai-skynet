@@ -6,7 +6,7 @@
     "url": "http://localhost:3000/api/signal?signal=rss",
     "description": "Check RSS feeds every 5 minutes",
     "status": "active",
-    "lastRun": "2026-01-31T21:15:00.635Z"
+    "lastRun": "2026-01-31T22:20:00.403Z"
   },
   {
     "id": "default_2",
@@ -15,7 +15,7 @@
     "url": "http://localhost:3000/api/signal?signal=analyze&url=https://finance.yahoo.com/news&prompt=Summarize+latest+market+news",
     "description": "Analyze Yahoo Finance news every 10 minutes",
     "status": "active",
-    "lastRun": "2026-01-31T21:10:00.885Z"
+    "lastRun": "2026-01-31T22:20:01.325Z"
   },
   {
     "id": "default_3",
@@ -24,7 +24,7 @@
     "url": "http://localhost:3000/api/signal?signal=screenshot&url=https://www.tradingview.com/chart/&prompt=Capture+market+charts",
     "description": "Screenshot TradingView charts every 15 minutes",
     "status": "active",
-    "lastRun": "2026-01-31T21:15:14.242Z"
+    "lastRun": "2026-01-31T22:15:05.734Z"
   },
   {
     "id": "default_4",
@@ -33,7 +33,7 @@
     "url": "http://localhost:3000/api/signal?signal=analyze&url=https://www.investing.com/crypto/&prompt=Analyze+crypto+market+trends",
     "description": "Analyze crypto market every 20 minutes",
     "status": "active",
-    "lastRun": "2026-01-31T21:00:00.533Z"
+    "lastRun": "2026-01-31T22:20:00.450Z"
   },
   {
     "id": "default_5",
@@ -42,7 +42,7 @@
     "url": "http://localhost:3000/api/signal?signal=analyze&url=https://finviz.com/screener.ashx&prompt=Find+top+gainers+and+losers",
     "description": "Screen stocks every 30 minutes",
     "status": "active",
-    "lastRun": "2026-01-31T21:00:01.426Z"
+    "lastRun": "2026-01-31T22:00:01.586Z"
   },
   {
     "id": "default_6",
@@ -51,7 +51,7 @@
     "url": "http://localhost:3000/api/signal?signal=analyze&url=https://www.investing.com/economic-calendar/&prompt=Check+upcoming+economic+events",
     "description": "Check economic calendar hourly",
     "status": "active",
-    "lastRun": "2026-01-31T21:00:00.530Z"
+    "lastRun": "2026-01-31T22:00:00.470Z"
   },
   {
     "id": "default_7",
@@ -60,7 +60,7 @@
     "url": "http://localhost:3000/api/signal?signal=screenshot&url=https://finviz.com/groups.ashx&prompt=Capture+sector+performance",
     "description": "Check sector performance hourly at :15",
     "status": "active",
-    "lastRun": "2026-01-31T21:15:06.450Z"
+    "lastRun": "2026-01-31T22:15:09.250Z"
   },
   {
     "id": "default_8",
@@ -69,7 +69,7 @@
     "url": "http://localhost:3000/api/signal?signal=analyze&url=https://finance.yahoo.com/trending-tickers&prompt=Analyze+trending+stocks",
     "description": "Check trending stocks hourly at :30",
     "status": "active",
-    "lastRun": "2026-01-31T20:30:01.049Z"
+    "lastRun": "2026-01-31T21:30:00.845Z"
   },
   {
     "id": "default_9",
@@ -78,7 +78,7 @@
     "url": "http://localhost:3000/api/signal?signal=analyze&url=https://www.marketwatch.com/&prompt=Gauge+market+sentiment",
     "description": "Analyze market sentiment hourly at :45",
     "status": "active",
-    "lastRun": "2026-01-31T20:45:04.329Z"
+    "lastRun": "2026-01-31T21:45:04.875Z"
   },
   {
     "id": "default_10",
