@@ -150,6 +150,9 @@ General triggers for different signal types.
 #### Example: Raw Content (Direct Post)
 `GET /api/signal?signal=raw_content&content=Manual+Update&tag=test,manual`
 
+#### Example: Discord Signal
+`GET /api/signal?signal=discord&channel_id=123456789012345678&prompt=Analyze+latest+news`
+
 ---
 
 ## 5. Cron Job Management API
