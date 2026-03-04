@@ -2,8 +2,7 @@
 
 Signal AI is a high-performance, terminal-inspired web application designed to act as an intelligence aggregator for financial markets. It combines real-time news feeds, trading signals, social media sentiment (Discord, X/Twitter), and automated AI analysis into a single, cohesive interface.
 
-![Signal AI Terminal Look](<img width="2871" height="1933" alt="image" src="https://github.com/user-attachments/assets/52fffe42-27ca-4656-8985-44e93ec01526" />
-)
+<img width="2871" height="1933" alt="image" src="https://github.com/user-attachments/assets/da26eb9a-de07-4a8f-8a92-0d99c9b7cabf" />
 
 ## Features
 
