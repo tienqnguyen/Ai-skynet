@@ -7,7 +7,7 @@
 **JSON Format:**
 ```json
 {
-  "apiKey": "0311",
+  "apiKey": "YOUR_API_KEY",
   "type": "market_update",
   "message": "Your message here with $TICKERS",
   "username": "YourBotName",
@@ -36,13 +36,13 @@
 **Examples:**
 ```bash
 # Get all recent
-curl -H "x-api-key: 0311" "http://localhost:3000/api/external/messages?limit=10"
+curl -H "x-api-key: YOUR_API_KEY" "http://localhost:3000/api/external/messages?limit=10"
 
 # Filter by ticker
-curl -H "x-api-key: 0311" "http://localhost:3000/api/external/messages?ticker=SPY"
+curl -H "x-api-key: YOUR_API_KEY" "http://localhost:3000/api/external/messages?ticker=SPY"
 
 # Search keyword
-curl -H "x-api-key: 0311" "http://localhost:3000/api/external/messages?keyword=bullish"
+curl -H "x-api-key: YOUR_API_KEY" "http://localhost:3000/api/external/messages?keyword=bullish"
 ```
 
 **Response:**
@@ -70,12 +70,12 @@ curl -H "x-api-key: 0311" "http://localhost:3000/api/external/messages?keyword=b
 
 **Requirements:**
 1. Admin session (visit `http://localhost:3000?admin=ON`)
-2. Confirmation key "0311"
+2. Confirmation key "YOUR_API_KEY"
 
 **JSON Format:**
 ```json
 {
-  "confirmKey": "0311"
+  "confirmKey": "YOUR_API_KEY"
 }
 ```
 
@@ -87,7 +87,7 @@ curl -H "x-api-key: 0311" "http://localhost:3000/api/external/messages?keyword=b
 
 ```bash
 # 1. Get recent messages
-curl -H "x-api-key: 0311" \
+curl -H "x-api-key: YOUR_API_KEY" \
   "http://localhost:3000/api/external/messages?ticker=SPY&limit=10" > messages.json
 
 # 2. Analyze with AI (your code)
@@ -95,7 +95,7 @@ curl -H "x-api-key: 0311" \
 # 3. Post AI response
 curl -X POST http://localhost:3000/api/external/post \
   -H "Content-Type: application/json" \
-  -H "x-api-key: 0311" \
+  -H "x-api-key: YOUR_API_KEY" \
   -d '{
     "type": "ai_analysis",
     "message": "AI analysis result...",

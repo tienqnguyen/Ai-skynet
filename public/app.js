@@ -37,13 +37,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 const firebaseConfig = {
-    apiKey: "AIzaSyCc3qJQGprSrepxw-ieU4jOJyzGMlwGVZ4",
-    authDomain: "stockanalyze-c6f51.firebaseapp.com",
-    projectId: "stockanalyze-c6f51",
-    storageBucket: "stockanalyze-c6f51.firebasestorage.app",
-    messagingSenderId: "33100896374",
-    appId: "1:33100896374:web:bb4a7298fa6a45781d6757",
-    measurementId: "G-72CENFJZ60"
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID",
+    measurementId: "YOUR_MEASUREMENT_ID"
 };
 
 // Initialize Firebase
@@ -219,6 +219,25 @@ loadOlderHistory().then(() => {
         }
     });
 });
+
+// ========== SEARCH FILTERING ==========
+const searchInput = document.getElementById('feed-search');
+if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.message-card');
+
+        cards.forEach(card => {
+            const text = card.innerText.toLowerCase();
+            if (text.includes(query)) {
+                card.style.display = '';
+                // Optional: Highlight match?
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+}
 
 // Lazy Loading on Scroll DOWN (Infinite Scroll)
 if (feedContainer) {
@@ -558,7 +577,21 @@ function addPost(data, isNew = false, prepend = false) {
     count++;
 
     const post = document.createElement('div');
-    post.className = 'message-card p-4 animate-fade-in flex flex-col rounded bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--neon-green)] transition-colors';
+    post.className = 'message-card p-4 flex flex-col rounded bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--neon-green)] transition-all';
+
+    // Add "Scan" animation for REAL-TIME new posts
+    if (isNew) {
+        post.classList.add('new-message-pulse');
+        const scanLine = document.createElement('div');
+        scanLine.className = 'scan-line-v2';
+        post.appendChild(scanLine);
+
+        // Remove scan line after animation (e.g., 4s)
+        setTimeout(() => {
+            scanLine.remove();
+            post.classList.remove('new-message-pulse');
+        }, 4000);
+    }
 
     const timestamp = data.createdAt ? new Date(data.createdAt.seconds * 1000) : new Date();
     const timeLog = `[${timestamp.toLocaleTimeString()}]`;
@@ -698,8 +731,7 @@ function addPost(data, isNew = false, prepend = false) {
     if (deleteBtn) {
         deleteBtn.addEventListener('click', async () => {
             const confirmKey = prompt('Enter confirmation key to delete this post:');
-            if (confirmKey !== '0311') {
-                alert('Invalid confirmation key');
+            if (!confirmKey) {
                 return;
             }
 
@@ -958,74 +990,56 @@ function renderTickerCloud(tickers) {
     const container = document.getElementById('ticker-cloud');
     if (!container) return;
 
+    // Convert to Ticker Tape
+    container.className = 'ticker-wrap';
+
     // Sort by count descending
     tickers.sort((a, b) => b.count - a.count);
 
     const tooltip = document.getElementById('ticker-tooltip');
 
-    container.innerHTML = tickers.slice(0, 20).map(t => {
-        // Smoother logarithmic scaling
-        // Base 0.75rem, Max ~1.5rem
-        const size = Math.min(1.5, 0.75 + Math.log10(t.count + 1) * 0.5);
+    // Create the moving part
+    const move = document.createElement('div');
+    move.className = 'ticker-move';
 
-        // Dynamic opacity based on "heat" (count relative to max)
-        const maxCount = tickers[0].count;
-        const opacity = 0.6 + (0.4 * (t.count / maxCount)); // Min 0.6, Max 1.0
-
+    // Generate content (repeat to ensure gapless loop if short)
+    const itemsHtml = tickers.slice(0, 30).map(t => {
         const cleanTicker = t.ticker.replace('$', '').toUpperCase();
-        const text = `$${cleanTicker}`;
+        const color = t.count > 5 ? 'var(--neon-green)' : 'var(--text-muted)';
+        return `
+            <div class="ticker-tape-item cursor-pointer hover:text-white" data-ticker="${cleanTicker}" style="color: ${color}">
+                $${cleanTicker} <span class="text-[8px] opacity-40 ml-1">${t.count}</span>
+            </div>
+        `;
+    }).join('');
 
-        return `<span 
-            data-ticker="${cleanTicker}" 
-            class="ticker-item inline-block px-1.5 py-0.5 rounded pill-ticker font-mono cursor-pointer transition-all font-bold hover:scale-110 hover:text-white hover:bg-[var(--neon-green)]/20" 
-            style="font-size: ${size}rem; opacity: ${opacity}; text-shadow: 0 0 ${t.count * 2}px rgba(212, 255, 0, 0.3);">
-            ${text}
-        </span>`;
-    }).join(' ');
+    move.innerHTML = itemsHtml + itemsHtml; // Repeat for seamless loop
+    container.innerHTML = '';
+    container.appendChild(move);
 
-    // Add event delegation for ticker clicks AND hover
-    container.querySelectorAll('.ticker-item').forEach(el => {
+    // Add event delegation for ticker clicks
+    move.querySelectorAll('.ticker-tape-item').forEach(el => {
         const ticker = el.getAttribute('data-ticker');
-
-        // Click -> Open Modal
         el.addEventListener('click', () => {
             if (ticker && typeof window.openTickerModal === 'function') {
                 window.openTickerModal(ticker);
             }
         });
 
-        // Hover -> Show Tooltip Chart
+        // Hover -> Show Tooltip Chart (optional for tape, but let's keep it)
         el.addEventListener('mouseenter', (e) => {
             if (!tooltip) return;
-
-            // Updated finviz chart URL as requested
             const chartUrl = `https://charts2-node.finviz.com/chart.ashx?cs=&t=${ticker}&tf=d&s=linear&pm=240&am=1200&ct=candle_stick&tm=d&o[0][ot]=sma&o[0][op]=50&o[0][oc]=FF8F33C6&o[1][ot]=sma&o[1][op]=200&o[1][oc]=DCB3326D&o[2][ot]=patterns&o[2][op]=&o[2][oc]=000&sf=2`;
-
             tooltip.innerHTML = `<img src="${chartUrl}" style="width: 300px; height: auto; display: block;" alt="${ticker} Chart">`;
             tooltip.style.display = 'block';
-
-            // Positioning Logic
             const rect = el.getBoundingClientRect();
-            let top = rect.top - 160; // Default: above
-            let left = rect.left + 20;
-
-            // Prevent going off-screen top
+            let top = rect.top - 160;
+            let left = rect.left;
             if (top < 10) top = rect.bottom + 10;
-
-            // Prevent going off-screen right
             if (left + 300 > window.innerWidth) left = window.innerWidth - 320;
-
             tooltip.style.top = `${top}px`;
             tooltip.style.left = `${left}px`;
         });
-
-        el.addEventListener('mousemove', (e) => {
-            if (!tooltip) return;
-            // Optional: Follow mouse if preferred, but fixed near element is often more stable
-            // tooltip.style.top = `${e.clientY + 15}px`;
-            // tooltip.style.left = `${e.clientX + 15}px`;
-        });
-
         el.addEventListener('mouseleave', () => {
             if (tooltip) tooltip.style.display = 'none';
         });
@@ -1038,7 +1052,6 @@ function renderTagCloud(tags, tickers = []) {
 
     // Filter Logic
     const knownTickers = new Set(tickers.map(t => t.ticker.replace('$', '').toUpperCase()));
-
     let validTags = tags.filter(t => {
         const cleanTag = t.tag.trim();
         if (cleanTag.startsWith('$')) return false;
@@ -1051,20 +1064,24 @@ function renderTagCloud(tags, tickers = []) {
     validTags.sort((a, b) => b.count - a.count);
 
     container.innerHTML = validTags.slice(0, 40).map(t => {
-        // Compact sizing: Base 0.7rem, Max 1.2rem
-        const size = Math.min(1.2, 0.7 + Math.log10(t.count + 1) * 0.3);
+        // Distinct sizing: Base 0.65rem, Max 1.4rem for very popular tags
+        const size = Math.min(1.4, 0.65 + Math.sqrt(t.count) * 0.15);
 
-        // Subtle opacity weighting
-        const opacity = 0.5 + Math.min(0.5, t.count * 0.1);
+        // Opacity and color weighting
+        const opacity = 0.4 + Math.min(0.6, t.count * 0.1);
+        const isHot = t.count > 10;
+        const color = isHot ? 'var(--neon-green)' : 'var(--neon-cyan)';
 
         const text = t.tag.startsWith('#') ? t.tag : `#${t.tag}`;
 
-        return `<span class="inline-block px-1.5 py-0.5 rounded hover:bg-white/10 cursor-pointer transition-all font-mono font-bold text-[var(--neon-cyan)]" 
-            style="font-size: ${size}rem; opacity: ${opacity};">
+        return `<span class="tag-pill inline-block px-2 py-0.5 m-1 rounded-full border border-white/5 bg-white/5 cursor-pointer font-mono font-bold" 
+            style="font-size: ${size}rem; opacity: ${opacity}; color: ${color};">
             ${text}
         </span>`;
     }).join(' ');
 }
+
+let lastSignalCount = 0;
 
 async function loadTradingSignals() {
     const container = document.getElementById('trading-signals-container');
@@ -1075,6 +1092,22 @@ async function loadTradingSignals() {
         const data = await res.json();
 
         if (data.status === 'success' && data.data && data.data.length > 0) {
+            // Signal Alert Logic
+            if (lastSignalCount > 0 && data.data.length > lastSignalCount) {
+                const audio = document.getElementById('signal-sound');
+                if (audio) {
+                    audio.volume = 0.4;
+                    audio.play().catch(e => console.log("Audio play blocked", e));
+                }
+
+                // Visual Alert
+                const sidebar = document.querySelector('aside');
+                if (sidebar) {
+                    sidebar.classList.add('border-[var(--neon-green)]');
+                    setTimeout(() => sidebar.classList.remove('border-[var(--neon-green)]'), 2000);
+                }
+            }
+            lastSignalCount = data.data.length;
             container.innerHTML = data.data.map(signal => {
                 // Determine color based on signal type (BUY/LONG vs SELL/SHORT)
                 const isBullish = /BUY|LONG|CALL/i.test(signal.signal);

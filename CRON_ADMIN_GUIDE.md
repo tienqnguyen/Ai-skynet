@@ -2,7 +2,7 @@
 
 ## Access
 - **URL**: `http://localhost:3000/admin.html`
-- **Password**: `0311`
+- **Password**: `YOUR_ADMIN_PASSWORD`
 
 ## Features
 

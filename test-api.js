@@ -5,8 +5,9 @@
  * Tests all endpoints in the Signal AI application
  */
 
+require('dotenv').config();
 const API_BASE = 'http://localhost:3000';
-const API_KEY = '0311';
+const API_KEY = process.env.API_KEY || 'YOUR_API_KEY';
 
 // Color codes for terminal output
 const colors = {

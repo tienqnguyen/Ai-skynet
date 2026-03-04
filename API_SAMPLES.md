@@ -21,12 +21,12 @@ Manage general messages and posts.
 Post data to the database.
 
 **Required Headers:**
-- `x-api-key: 0311` (or include `apiKey` in body)
+- `x-api-key: YOUR_API_KEY` (or include `apiKey` in body)
 
 **Sample Request Body:**
 ```json
 {
-  "apiKey": "0311",
+  "apiKey": "YOUR_API_KEY",
   "type": "market_update",
   "message": "Strong bullish momentum on $NVDA. Resistance at $140.",
   "username": "TradingBot_v1",
@@ -89,7 +89,7 @@ Delete a specific post (Admin only).
 **Sample Request Body:**
 ```json
 {
-  "confirmKey": "0311"
+  "confirmKey": "YOUR_API_KEY"
 }
 ```
 
@@ -102,7 +102,7 @@ Dedicated endpoints for AI intelligence feeds.
 **Sample Request Body:**
 ```json
 {
-  "apiKey": "0311",
+  "apiKey": "YOUR_API_KEY",
   "message": "Abnormal volume detected in $TSLA call options.",
   "source": "skynet_scanner",
   "metadata": { "priority": "high" }
@@ -121,7 +121,7 @@ Specific for algorithmic trading signals.
 **Sample Request Body:**
 ```json
 {
-  "apiKey": "0311",
+  "apiKey": "YOUR_API_KEY",
   "signal": "BUY",
   "ticker": "AAPL",
   "price": 185.50,

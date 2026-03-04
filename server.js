@@ -157,14 +157,14 @@ let recentEvents = [];
 /**
  * POST /api/external/post
  * External endpoint for posting data to the database with API key authentication.
- * Required: API key "0311" in header or body
+ * Required: API key configured in environment in header or body
  * Body format: JSON with type, message, and optional fields
  */
 app.post('/api/external/post', async (req, res) => {
     // Check API key from header or body
     const apiKey = req.headers['x-api-key'] || req.body.apiKey;
 
-    if (apiKey !== '0311') {
+    if (!process.env.API_KEY || apiKey !== process.env.API_KEY) {
         logProcess('EXTERNAL_POST', { ip: req.ip }, 'Invalid API key', 'ERROR');
         return res.status(401).json({
             status: 'error',
@@ -246,7 +246,7 @@ app.get('/api/external/messages', async (req, res) => {
     // Check API key from header or query
     const apiKey = req.headers['x-api-key'] || req.query.apiKey;
 
-    if (apiKey !== '0311') {
+    if (!process.env.API_KEY || apiKey !== process.env.API_KEY) {
         logProcess('EXTERNAL_GET', { ip: req.ip }, 'Invalid API key', 'ERROR');
         return res.status(401).json({
             status: 'error',
@@ -287,7 +287,7 @@ app.get('/api/external/messages', async (req, res) => {
 app.post('/api/skynet/post', async (req, res) => {
     const apiKey = req.headers['x-api-key'] || req.body.apiKey;
 
-    if (apiKey !== '0311') {
+    if (!process.env.API_KEY || apiKey !== process.env.API_KEY) {
         logProcess('SKYNET_POST', { ip: req.ip }, 'Invalid API key', 'ERROR');
         return res.status(401).json({ status: 'error', message: 'Invalid API key' });
     }
@@ -331,7 +331,7 @@ app.get('/api/skynet/messages', async (req, res) => {
 app.post('/api/trading-signals', async (req, res) => {
     const apiKey = req.headers['x-api-key'] || req.body.apiKey;
 
-    if (apiKey !== '0311') {
+    if (!process.env.API_KEY || apiKey !== process.env.API_KEY) {
         logProcess('SIGNAL_POST', { ip: req.ip }, 'Invalid API key', 'ERROR');
         return res.status(401).json({ status: 'error', message: 'Invalid API key' });
     }
@@ -396,7 +396,7 @@ app.delete('/api/external/delete/:postId', async (req, res) => {
     }
 
     // Verify confirmation key
-    if (confirmKey !== '0311') {
+    if (!process.env.CONFIRM_KEY || confirmKey !== process.env.CONFIRM_KEY) {
         return res.status(401).json({
             status: 'error',
             message: 'Invalid confirmation key'

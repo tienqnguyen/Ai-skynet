@@ -361,6 +361,64 @@
             background: var(--glass-bg);
             border: 1px solid var(--border-color);
             position: relative;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .scan-line-v2 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+            opacity: 0.5;
+            z-index: 10;
+            pointer-events: none;
+            animation: scan-v2 2s linear infinite;
+        }
+
+        @keyframes scan-v2 {
+            0% {
+                top: -2px;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        .new-message-pulse {
+            animation: pulse-glow 2s ease-out;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(212, 255, 0, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(212, 255, 0, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(212, 255, 0, 0);
+            }
+        }
+
+        .message-card {
+            border-left: 2px solid var(--border-color);
+            background: linear-gradient(90deg, rgba(212, 255, 0, 0.02) 0%, transparent 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .message-card:hover {
+            border-left-color: var(--neon-green);
+            background: rgba(212, 255, 0, 0.04);
+            transform: translateX(4px);
         }
 
         .scanline {
@@ -636,21 +694,61 @@
             opacity: 1;
         }
 
-        /* Ticker & Signal Tooltips */
-        #ticker-tooltip,
-        #signal-tooltip {
-            position: fixed;
-            display: none;
-            z-index: 9999;
-            background: #000;
-            border: 1px solid var(--neon-green);
-            border-radius: 4px;
-            padding: 4px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
-            pointer-events: none;
-            /* Let clicks pass through */
+        /* Ticker Tape Animation */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ticker-move {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            animation-iteration-count: infinite;
+            animation-timing-function: linear;
+            animation-name: ticker-move;
+            animation-duration: 30s;
+        }
+
+        .ticker-move:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes ticker-move {
+            0% {
+                transform: translate3d(0, 0, 0);
+            }
+
+            100% {
+                transform: translate3d(-100%, 0, 0);
+            }
+        }
+
+        .ticker-tape-item {
+            display: inline-block;
+            padding: 0 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: bold;
+        }
+
+        .tag-pill {
+            transition: all 0.3s ease;
+        }
+
+        .tag-pill:hover {
+            background: var(--neon-cyan);
+            color: black;
+            box-shadow: 0 0 15px var(--neon-cyan);
+            transform: translateY(-2px);
         }
     </style>
+    <!-- Hidden Audio for Signals -->
+    <audio id="signal-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"
+        preload="auto"></audio>
 </head>
 
 <body>
@@ -668,6 +766,15 @@
                 <h1 class="text-lg font-bold tracking-tight terminal-font">
                     NEURAL<span class="text-[var(--neon-green)]">_SIGNAL</span>
                 </h1>
+
+                <!-- Search Feed -->
+                <div class="ml-8 relative hidden md:block">
+                    <span
+                        class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--neon-cyan)] text-[10px] terminal-font opacity-50">FILTER:</span>
+                    <input type="text" id="feed-search"
+                        class="bg-black/40 border border-[var(--border-color)] rounded-full pl-16 pr-4 py-1 text-xs terminal-font text-white focus:outline-none focus:border-[var(--neon-green)] w-64 transition-all"
+                        placeholder="Search archives...">
+                </div>
             </div>
 
             <div class="flex items-center gap-6">
